@@ -1,0 +1,135 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project overview
+
+A management system for a **home-appliance repair lab** (vacuum cleaners, mixers, irons, blenders, kettles, etc.).
+
+**Users (2):**
+- **The lab owner / technician** – receives devices, diagnoses, repairs, uses spare parts.
+- **The management & marketing manager** – handles customers, pricing, advertising, and reviews business statistics.
+
+Both users are Hebrew speakers.
+
+**Access & accounts:**
+- The system runs **online** (hosted), so both users can use it from a computer **and from their phones**.
+- **Every screen must be mobile-friendly (responsive, mobile-first).** Test layouts at phone width (~375px) as well as desktop.
+- **Two separate user accounts** (one per user), each with their own login. Record which user performed key actions (e.g. status changes, stock movements). No public sign-up – accounts are created by seed/admin only.
+- **Both accounts have identical, full permissions** – both can see and edit everything, including financial dashboards. No role system is needed.
+
+## Language rules (strict)
+
+| What | Language |
+|------|----------|
+| All UI text (labels, buttons, messages, errors shown to users, dates/currency formatting) | **Hebrew** |
+| Code: identifiers, file names, DB tables/columns, comments | **English** |
+| Git commit messages, branch names, PR titles/descriptions | **English** |
+
+- The UI is **RTL** (`<html lang="he" dir="rtl">`). Use logical CSS properties (`margin-inline-start`, not `margin-left`) so the layout stays correct in RTL.
+- Currency: Israeli Shekel (₪), formatted with `Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS' })`.
+- Dates: `he-IL` locale, format `DD/MM/YYYY`.
+- Keep all Hebrew UI strings in one place (e.g. `src/i18n/he.ts`) instead of scattering them across components. Code refers to strings by English keys.
+
+## Working method (strict)
+
+1. **Plan before code.** For every feature, first write a short plan (data model changes, screens, components, edge cases) and get the user's approval. Do not write implementation code before the plan is approved.
+2. **One feature at a time.** Build features in the order of the roadmap below. Do not start the next feature until the current one is finished, reviewed and committed. Do not "prepare" code for future features.
+3. **Small commits.** Each feature gets its own branch (`feature/<short-name>`), merged into `main` when done.
+4. **Commit format:** Conventional Commits in English – `feat: add parts inventory list`, `fix: ...`, `docs: ...`, `refactor: ...`, `chore: ...`.
+5. When a requirement is unclear, ask the user rather than guessing.
+
+## Tech stack (proposed – confirm before Feature 0)
+
+- **Framework:** Next.js (App Router) + TypeScript
+- **Styling:** Tailwind CSS (RTL-aware) + a component library that supports RTL (e.g. shadcn/ui)
+- **Database:** PostgreSQL via Prisma (hosted, e.g. Neon or Supabase)
+- **Auth:** Auth.js (NextAuth) with email/username + password, passwords hashed; all pages require login
+- **Hosting:** Vercel (HTTPS, accessible from phone and computer)
+- **Charts:** Recharts (for dashboards)
+- **Validation:** Zod
+- **Testing:** Vitest for business logic (profit calculations, status transitions)
+
+Commands (fill in once the project is scaffolded):
+```
+npm run dev      # start dev server
+npm run build    # production build
+npm run lint     # lint
+npm test         # run tests
+```
+
+## Roadmap (build in this order)
+
+### Feature 0 – Project skeleton & home page (עמוד ראשי)
+- Project setup, RTL layout, Hebrew fonts (e.g. Heebo / Assistant), color theme.
+- Login page and the two user accounts; every page is protected.
+- Responsive navigation (e.g. bottom bar or menu on mobile).
+- Deployment to the hosting platform, so the users can try it on their phones early.
+- A **designed, warm and pleasant home page** with navigation to the 4 sections below.
+- Home page may show a few quick summary cards (devices waiting for pickup, low-stock parts) – added only after the related features exist.
+
+### Feature 1 – Parts inventory (ניהול מלאי חלקים)
+Spare parts for vacuum cleaners, mixers, irons, etc.
+- Part fields: name, category / appliance type, compatible models, SKU, quantity in stock, minimum stock level, cost price, sale price, supplier, storage location.
+- Add / edit / delete parts, search & filter by appliance type.
+- Low-stock alert (quantity ≤ minimum).
+- Stock movements: purchase (in), used in repair (out), sold directly to customer (out). Every movement is recorded – stock is never edited silently.
+
+### Feature 2 – Repair tracking (מעקב מכשירים בתיקון)
+- Customer fields: name, phone, **neighborhood**, **lead source** (how they heard about us).
+- Repair job fields: device type, brand, model, fault description, intake date, diagnosis, price quote, parts used (from inventory), labor price, **diagnosis fee** (optional, default 0 – sometimes charged, sometimes not; see rule below), final price, payment status, notes.
+- Statuses (in order):
+
+| # | Code (English) | UI label (Hebrew) |
+|---|----------------|-------------------|
+| 1 | `RECEIVED` | התקבל לבדיקה |
+| 2 | `DIAGNOSED_AWAITING_APPROVAL` | אובחן / ממתין לאישור הצעת מחיר |
+| 3 | `WAITING_FOR_PART` | ממתין לחלק חילוף |
+| 4 | `IN_REPAIR` | בתיקון פעיל |
+| 5 | `READY_FOR_PICKUP` | מוכן לאיסוף לקוח |
+| 6 | `DELIVERED_PAID` | נמסר ושולם |
+| 7 | `NOT_REPAIRED_OR_CANCELLED` | לא תוקן / בוטל |
+
+- Every status change is saved in a history table (status, timestamp, who changed it).
+- `WAITING_FOR_PART` is optional (skip if the part is in stock). Status 7 can be reached from any non-final status.
+- "Not repaired" and "cancelled" are intentionally **one** status (`NOT_REPAIRED_OR_CANCELLED`).
+- **Diagnosis fee rule:** if the customer approves the quote and the device is repaired, the diagnosis is **free** (fee = 0). The fee applies only to jobs that end in `NOT_REPAIRED_OR_CANCELLED`, and even then it is optional (default 0).
+- Using a part in a repair decreases inventory automatically.
+- Views: list/board by status, search by customer name or phone.
+
+### Feature 3 – Advertising management (ניהול פרסום)
+- Lead-source channels (managed list): newspaper (עיתון), Yad2 / "Prog" website (אתר פרוג), recommendation (המלצה), Facebook, Google, signage, other.
+- Campaigns: channel, name, start/end dates, cost, target neighborhoods, notes.
+- Advertising cost feeds into net profit and cost-per-customer in the dashboards.
+
+### Feature 4 – Dashboards (דשבורדים)
+- Revenue / profit **this month vs. last month**.
+- **Gross vs. net** profit.
+- Profit split: **repairs** vs. **spare-part sales**.
+- Customers by **neighborhood** (where to invest in advertising).
+- Customers by **lead source / ad channel** (which advertising works), including cost per customer per channel.
+- Additional ideas (to decide with the user): average repair time, repairs per appliance type, quote approval rate, top-selling parts.
+
+## Business definitions (single source of truth)
+
+Implement these as tested functions in one module (e.g. `src/lib/finance.ts`); dashboards must use them, never re-calculate inline.
+
+- **Repair revenue** = labor price + price charged for parts used, for jobs with status `DELIVERED_PAID`; plus the diagnosis fee (if > 0) of jobs with status `NOT_REPAIRED_OR_CANCELLED`. (Repaired jobs never include a diagnosis fee.)
+- **Parts sales revenue** = direct sales of parts to customers (not as part of a repair).
+- **Gross profit** = total revenue − cost price of parts used/sold.
+- **Net profit** = gross profit − advertising costs − other expenses (if an expenses module is added).
+- A repair's revenue is counted in the month it was **paid/delivered**, not the month it was received.
+
+> These definitions are a draft – confirm with the user before implementing Feature 4.
+
+## Code conventions
+
+- TypeScript `strict` mode; no `any`.
+- Money stored as **integers in agorot** (₪1 = 100) to avoid floating-point errors; format only in the UI.
+- Status and channel values are English enums in code/DB; Hebrew labels come from the i18n file.
+- Keep business logic out of UI components (`src/lib/` or server actions).
+- Phone numbers stored normalized (digits only), displayed in Israeli format.
+
+## Out of scope (decided)
+
+- **No customer notifications** – the system does not send SMS/WhatsApp/email messages to customers. Do not add messaging features.
