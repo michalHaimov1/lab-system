@@ -55,14 +55,15 @@ Both users are Hebrew speakers.
 - **Architecture enforcement:** ESLint import-boundary rules (e.g. `eslint-plugin-boundaries`)
 - **CI:** GitHub Actions – lint, typecheck and tests on every push / pull request
 
-Commands (fill in once the project is scaffolded):
+Commands (Next.js 16 – read `node_modules/next/dist/docs/` before using unfamiliar APIs, see `AGENTS.md`):
 ```
-npm run dev        # start dev server
-npm run build      # production build
-npm run lint       # lint (includes layer-boundary rules)
-npm run typecheck  # tsc --noEmit
-npm test           # unit tests
-npm run test:int   # integration tests against a test database
+npm run dev            # start dev server
+npm run build          # production build
+npm run lint           # lint (includes layer-boundary rules)
+npm run typecheck      # next typegen && tsc --noEmit
+npm test               # unit tests
+npm run test:coverage  # unit tests + domain coverage threshold (>= 90%)
+npm run test:int       # integration tests against a test database (added with Prisma)
 ```
 
 ## Architecture (strict)
