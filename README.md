@@ -13,6 +13,13 @@ and [docs/adr](docs/adr) for architecture decisions.
 3. `npm run db:deploy` – create the tables
 4. `npm run db:seed` – create the two user accounts (re-run to change a password)
 
+## Deployment (Vercel)
+Every push to `main` deploys to production automatically (see [ADR 0006](docs/adr/0006-hosting-on-vercel.md)).
+- Server functions run in Frankfurt (`vercel.json`), next to the database.
+- Production environment variables in Vercel (Production only): `DATABASE_URL` (pooled, port 6543) and
+  `AUTH_SECRET` (its own value, not the local one).
+- Migrations are not run by the build: before merging a PR with a migration, run `npm run db:deploy` locally.
+
 ## Commands
 ```
 npm run dev            # start dev server (http://localhost:3000)

@@ -51,7 +51,7 @@ Both users are Hebrew speakers.
   - Supabase Auth is **not** used – authentication is handled by Auth.js.
 - **File storage (future):** Supabase Storage for device/part photos – not in scope until a feature needs it.
 - **Auth:** Auth.js (NextAuth) with email/username + password, passwords hashed; all pages require login
-- **Hosting:** Vercel (HTTPS, accessible from phone and computer)
+- **Hosting:** Vercel, Hobby plan, functions in Frankfurt (`vercel.json`) – see ADR 0006 (HTTPS, accessible from phone and computer)
 - **Charts:** Recharts (for dashboards)
 - **Validation:** Zod (forms, server actions, environment variables)
 - **Testing:** Vitest (unit + integration), see "Testing strategy"
