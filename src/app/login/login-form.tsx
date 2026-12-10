@@ -26,12 +26,12 @@ export function LoginForm() {
   });
 
   const inputClass =
-    "w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200";
+    "w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-gold/40";
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="username" className="font-medium">
+        <label htmlFor="username" className="font-medium text-brand">
           {he.auth.username}
         </label>
         <input
@@ -51,7 +51,7 @@ export function LoginForm() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="font-medium">
+        <label htmlFor="password" className="font-medium text-brand">
           {he.auth.password}
         </label>
         <input
@@ -69,7 +69,7 @@ export function LoginForm() {
       </div>
 
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-800">
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
           {state.error === "accountLocked"
             ? he.auth.accountLocked(state.retryAfterMinutes)
             : he.auth[state.error]}
@@ -79,7 +79,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-lg bg-amber-700 px-4 py-3 text-lg font-semibold text-white transition hover:bg-amber-800 disabled:opacity-60"
+        className="rounded-xl border-b-[3px] border-gold bg-brand px-4 py-3 text-lg font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
       >
         {isPending ? he.auth.submitting : he.auth.submit}
       </button>

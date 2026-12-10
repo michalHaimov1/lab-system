@@ -1,3 +1,5 @@
+import { LogOut } from "lucide-react";
+
 import { he } from "@/i18n/he";
 import { signOut } from "@/server/auth";
 
@@ -11,9 +13,10 @@ export function LogoutButton() {
     >
       <button
         type="submit"
-        className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100"
+        className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-muted transition-colors hover:bg-white hover:text-brand"
       >
-        {he.auth.logout}
+        <LogOut aria-hidden className="size-5 rtl:-scale-x-100" />
+        <span className="max-sm:sr-only">{he.auth.logout}</span>
       </button>
     </form>
   );

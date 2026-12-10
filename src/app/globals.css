@@ -1,18 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #1c1917;
+/*
+ * Brand colors, taken from the business logo (navy + gold).
+ * Gold is decorative only (lines, icons on navy) – it is too light for text on a light background.
+ */
+@theme {
+  --color-brand: #0b2944;
+  --color-brand-hover: #163a5c;
+  --color-gold: #ad9562;
+  --color-gold-soft: #f1eadb;
+  --color-canvas: #f7f5ef;
+  --color-line: #e6e1d3;
+  --color-ink: #0b2944;
+  --color-muted: #5f6470;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-heebo), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-family: var(--font-sans);
 }
