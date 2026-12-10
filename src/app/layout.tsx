@@ -18,6 +18,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets the bottom navigation sit above the phone's home indicator (safe-area insets).
+  viewportFit: "cover",
+  themeColor: "#f7f5ef",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

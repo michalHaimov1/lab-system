@@ -1,12 +1,37 @@
 /** All Hebrew UI strings. Code refers to them by English keys. */
 export const he = {
   app: {
-    name: "מערכת ניהול מעבדה",
-    description: "ניהול מעבדת תיקון מכשירי חשמל",
+    name: "מעבדת תיקונים",
+    description: "מערכת ניהול למעבדת תיקון מכשירי חשמל",
+    logoAlt: "הלוגו של מעבדת תיקונים",
+  },
+  nav: {
+    label: "ניווט ראשי",
+    home: "בית",
+    repairs: "תיקונים",
+    inventory: "מלאי",
+    advertising: "פרסום",
+    dashboard: "נתונים",
+  },
+  /** The four main areas of the system, as shown on the home page cards and page titles. */
+  sections: {
+    repairs: { title: "תיקונים", description: "מכשירים במעבדה" },
+    inventory: { title: "מלאי חלקים", description: "חלקי חילוף ותנועות" },
+    advertising: { title: "פרסום", description: "ערוצים וקמפיינים" },
+    dashboard: { title: "נתונים", description: "הכנסות ורווחים" },
   },
   home: {
-    greeting: "שלום",
-    comingSoon: "המערכת בבנייה – בקרוב כאן יופיעו כל האזורים.",
+    greetings: {
+      morning: "בוקר טוב",
+      afternoon: "צהריים טובים",
+      evening: "ערב טוב",
+      night: "לילה טוב",
+    },
+    sectionsHeading: "אזורי המערכת",
+  },
+  comingSoon: {
+    text: "האזור הזה עוד בבנייה ויתווסף בשלב הבא.",
+    backHome: "חזרה לעמוד הבית",
   },
   auth: {
     loginTitle: "כניסה למערכת",
@@ -15,6 +40,7 @@ export const he = {
     submit: "כניסה",
     submitting: "מתחבר…",
     logout: "התנתקות",
+    accountOf: (name: string) => `החשבון של ${name}`,
     invalidCredentials: "שם המשתמש או הסיסמה שגויים",
     loginFailed: "לא ניתן להתחבר כרגע. נסו שוב בעוד רגע.",
     accountLocked: (minutes: number) =>
