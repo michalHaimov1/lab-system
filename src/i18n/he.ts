@@ -17,6 +17,8 @@ export const he = {
     logout: "התנתקות",
     invalidCredentials: "שם המשתמש או הסיסמה שגויים",
     loginFailed: "לא ניתן להתחבר כרגע. נסו שוב בעוד רגע.",
+    accountLocked: (minutes: number) =>
+      `בגלל ניסיונות כניסה שגויים רבים החשבון ננעל זמנית. נסו שוב בעוד ${minutes === 1 ? "דקה" : `${minutes} דקות`}.`,
   },
   common: {
     loading: "טוען…",

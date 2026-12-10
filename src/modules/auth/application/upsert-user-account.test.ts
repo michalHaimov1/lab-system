@@ -27,6 +27,15 @@ describe("upsertUserAccount", () => {
     expect((await users.findByUsername("ilya"))?.passwordHash).toBe("hashed:second-password");
   });
 
+  it("unlocks a locked account (how a locked-out user is helped manually)", async () => {
+    const created = await users.upsert({ username: "ilya", displayName: "איליה", passwordHash: "x" });
+    await users.saveLoginThrottle(created.id, { failedLoginAttempts: 0, lockedUntil: new Date("2099-01-01") });
+
+    await upsert({ username: "ilya", displayName: "איליה", password: "new-password-1" });
+
+    expect(await users.findByUsername("ilya")).toMatchObject({ failedLoginAttempts: 0, lockedUntil: null });
+  });
+
   it("rejects invalid input and lists the problems", async () => {
     const result = await upsert({ username: "x", displayName: "", password: "short" });
 

@@ -70,7 +70,9 @@ export function LoginForm() {
 
       {state?.error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-800">
-          {he.auth[state.error]}
+          {state.error === "accountLocked"
+            ? he.auth.accountLocked(state.retryAfterMinutes)
+            : he.auth[state.error]}
         </p>
       )}
 

@@ -1,18 +1,29 @@
 import "server-only";
 
 import { connection } from "next/server";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+
+import { AccountLockedError } from "@/modules/auth/domain/errors";
 
 import { authConfig } from "./auth.config";
 import { container } from "./container";
 
+/** Thrown from `authorize` so the login action can tell "locked" apart from "wrong password". */
+export class AccountLockedSignin extends CredentialsSignin {
+  code = "account_locked";
+
+  constructor(readonly retryAfterMinutes: number) {
+    super();
+  }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   logger: {
-    // A wrong password is an expected event, not a server error – don't log a stack trace for it.
+    // Wrong passwords and lockouts are expected events, not server errors – no stack trace for them.
     error(error) {
-      if (error.name === "CredentialsSignin") return;
+      if (error instanceof CredentialsSignin) return;
       console.error("[auth]", error);
     },
   },
@@ -21,7 +32,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { username: {}, password: {} },
       async authorize(credentials) {
         const result = await container.authenticateUser(credentials);
-        if (!result.ok) return null;
+        if (!result.ok) {
+          if (result.error instanceof AccountLockedError) {
+            throw new AccountLockedSignin(result.error.retryAfterMinutes);
+          }
+          return null;
+        }
 
         const { id, username, displayName } = result.value;
         return { id, username, name: displayName };

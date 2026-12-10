@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { InvalidCredentialsError } from "./errors";
+import { AccountLockedError, InvalidCredentialsError } from "./errors";
 import { normalizeUsername } from "./user";
 
 describe("normalizeUsername", () => {
@@ -13,8 +13,13 @@ describe("normalizeUsername", () => {
   });
 });
 
-describe("InvalidCredentialsError", () => {
-  it("has a stable code", () => {
+describe("auth errors", () => {
+  it("have stable codes", () => {
     expect(new InvalidCredentialsError().code).toBe("INVALID_CREDENTIALS");
+    expect(new AccountLockedError(7).code).toBe("ACCOUNT_LOCKED");
+  });
+
+  it("AccountLockedError carries the minutes left", () => {
+    expect(new AccountLockedError(7).retryAfterMinutes).toBe(7);
   });
 });

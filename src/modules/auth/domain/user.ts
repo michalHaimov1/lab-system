@@ -1,5 +1,7 @@
+import type { LoginThrottle } from "./login-throttle";
+
 /** A person who can log in to the system. */
-export interface User {
+export interface User extends LoginThrottle {
   readonly id: string;
   readonly username: string;
   readonly displayName: string;
