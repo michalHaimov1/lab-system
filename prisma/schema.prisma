@@ -1,0 +1,22 @@
+// Database schema. Connection URLs live in prisma.config.ts (migrations) and
+// src/shared/infrastructure/prisma.ts (runtime), not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/shared/infrastructure/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique
+  displayName  String   @map("display_name")
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}

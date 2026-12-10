@@ -2,6 +2,10 @@ import { z } from "zod";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  /** Pooled connection used by the running app (Supabase transaction pooler, port 6543). */
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** Secret used by Auth.js to sign session tokens. Generate: see .env.example. */
+  AUTH_SECRET: z.string().min(32),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -26,7 +30,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
 
 let cached: Env | undefined;
 
-/** Validated environment, parsed once on first use. */
+/** Validated environment, parsed once on first use (never at import time, so builds work without secrets). */
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;

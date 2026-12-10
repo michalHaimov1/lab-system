@@ -44,7 +44,10 @@ Both users are Hebrew speakers.
 - **Framework:** Next.js (App Router) + TypeScript
 - **Styling:** Tailwind CSS (RTL-aware) + a component library that supports RTL (e.g. shadcn/ui)
 - **Database:** PostgreSQL via Prisma, hosted on **Supabase**
-  - App runtime uses the pooled connection string (`DATABASE_URL`, port 6543, `?pgbouncer=true`); migrations use the direct connection (`DIRECT_URL`, port 5432).
+  - App runtime uses the pooled connection string (`DATABASE_URL`, port 6543) through the `@prisma/adapter-pg` driver adapter (`src/shared/infrastructure/prisma.ts`); migrations use the direct/session connection (`DIRECT_URL`, port 5432), set as the datasource `url` in `prisma.config.ts` (Prisma 7 has no `directUrl`).
+  - Prisma 7: the client is generated into `src/shared/infrastructure/generated/prisma` (git-ignored, regenerated on `npm install`).
+  - **Every new table must `ENABLE ROW LEVEL SECURITY` in its migration** (no policies). Supabase exposes the `public` schema through its Data API; RLS blocks that, while Prisma (table owner) is unaffected.
+  - Integration tests run against a **separate** Supabase test project configured in `.env.test` (`npm run test:int`, which refuses to run against the `.env` database).
   - Supabase Auth is **not** used – authentication is handled by Auth.js.
 - **File storage (future):** Supabase Storage for device/part photos – not in scope until a feature needs it.
 - **Auth:** Auth.js (NextAuth) with email/username + password, passwords hashed; all pages require login

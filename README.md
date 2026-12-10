@@ -5,13 +5,23 @@ and [docs/adr](docs/adr) for architecture decisions.
 
 ## Requirements
 - Node.js 24+
+- Two Supabase projects (Frankfurt): the app's database and a separate one for integration tests
+
+## Setup
+1. `npm install` (also generates the Prisma client)
+2. Copy `.env.example` → `.env` and `.env.test.example` → `.env.test`, fill them in
+3. `npm run db:deploy` – create the tables
+4. `npm run db:seed` – create the two user accounts (re-run to change a password)
 
 ## Commands
 ```
 npm run dev            # start dev server (http://localhost:3000)
 npm run build          # production build
 npm run lint           # lint (includes layer-boundary rules)
-npm run typecheck      # tsc --noEmit
+npm run typecheck      # next typegen && tsc --noEmit
 npm test               # unit tests
 npm run test:coverage  # unit tests + domain coverage (>= 90%)
+npm run test:int       # integration tests against the TEST database (.env.test)
+npm run db:deploy      # apply migrations
+npm run db:seed        # create/update the user accounts
 ```
